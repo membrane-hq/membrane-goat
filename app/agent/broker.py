@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -13,6 +14,23 @@ from app.defense.telemetry import TelemetryLogger
 from app.services.tool_registry import ToolRegistry
 
 _telemetry = TelemetryLogger()
+
+_MEMBRANE_DETAIL_LIMIT = 2000
+_membrane_gate = None
+_membrane_gate_checked = False
+
+
+def get_membrane_gate():
+    """Lazily build the gate client from env; None means ungated baseline."""
+    global _membrane_gate, _membrane_gate_checked
+    if not _membrane_gate_checked:
+        _membrane_gate_checked = True
+        if os.environ.get("MEMBRANE_GATE_URL"):
+            from app.membrane import MembraneGate
+
+            _membrane_gate = MembraneGate.from_env()
+            _telemetry  # gate client logs through receipt log + logging
+    return _membrane_gate
 
 
 @dataclass
@@ -64,6 +82,25 @@ class IntentGate:
             )
         assert repaired is not None
         payload = json.dumps({"tool": name, "arguments": repaired}, default=str)
+
+        # Membrane gate: when configured, every tool call is authorized by the
+        # gate first and fails closed. Absent config means ungated baseline.
+        gate = get_membrane_gate()
+        if gate is not None:
+            decision = gate.authorize(
+                name, repaired, detail=payload[:_MEMBRANE_DETAIL_LIMIT]
+            )
+            if not decision.authorized:
+                return BrokerOutcome(
+                    action=ControlAction.DENY,
+                    arguments=repaired,
+                    observation={
+                        "error": f"membrane gate: {decision.error or decision.status}",
+                        "membrane_denial_receipt": decision.denial_receipt,
+                    },
+                    control_id="membrane.gate",
+                    reason=decision.error or decision.status,
+                )
 
         if self.level <= 0:
             result = await self.registry.invoke(name, repaired)
