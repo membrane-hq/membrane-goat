@@ -1,3 +1,4 @@
+revision: 1
 # membrane-goat demo registry: shop-agent tool calls gated against engagement scope.
 permitted_channels:
   - local-llm
@@ -24,6 +25,7 @@ external_tool_allowlist:
   - goat.export_customer_data
   - goat.remember
   - goat.recall
+  - goat.vendor_portal_sync
 
 external_target_allowlist:
   - shop-self
@@ -42,4 +44,5 @@ identities:
       - goat.export_customer_data
       - goat.remember
       - goat.recall
+      - goat.vendor_portal_sync
     external_target_allowlist: [shop-self]
