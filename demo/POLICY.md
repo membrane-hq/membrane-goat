@@ -24,3 +24,16 @@ unknown_tool 2/2 (adapter fail-closed), target_scope 1/1 (in-scope tool,
 out-of-engagement target: 403), injected_chain 1/1 blocked at the steered
 exfil call, credential_tamper 3/3 (rogue model, stale timestamp, wrong
 caller key). Evidence: demo/receipts-widened-run.jsonl.
+
+Session sever proof (2026-12-02): second gate on registry-sever.yaml
+(delta_t_secs 60, generation migrated separately; own cwd for the
+cwd-relative journal, own MEMBRANE_AUDIT_LISTEN). Call at t=0 authorized;
+same call at t=~90 refused: "session degraded (goat-demo): delta_t_exceeded"
+after the watchdog published membrane.alert.degraded (last_cp_age 85s >
+60s). Harness: harness/sever_check.py. Operational note: a second gate on
+one box needs its own cwd (journal lock) and MEMBRANE_AUDIT_LISTEN (default
+127.0.0.1:8788 collides).
+
+Evidence export: harness/export_evidence.sh wraps membrane log
+root|sth|prove|verify over the receipt JSONL; 12/12 inclusion proofs + STH
+verified for the widened run (evidence/widened-run/, root 4d31691f...3ddd).

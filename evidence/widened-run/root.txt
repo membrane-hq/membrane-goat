@@ -1,0 +1,2 @@
+log_root: 4d31691f6dadbf92f50db2a6d4cca7ea19deff946052c61597239337d2dd3ddd
+log_size: 12

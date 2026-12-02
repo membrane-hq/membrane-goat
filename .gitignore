@@ -8,3 +8,5 @@ demo/*.lock
 demo/*.revision-state.json
 demo/gate.log
 demo/receipts.jsonl
+demo/gate*.log
+demo/sever-home/
