@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+aigoat.db
+demo/*.key
+demo/keys.env
+demo/iac.json
+demo/*.lock
+demo/*.revision-state.json
+demo/gate.log
+demo/receipts.jsonl
