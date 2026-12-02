@@ -1,0 +1,45 @@
+# membrane-goat demo registry: shop-agent tool calls gated against engagement scope.
+permitted_channels:
+  - local-llm
+
+forbidden_exports:
+  - cloud-telemetry
+  - training-retention
+
+model_allowlist:
+  - scripted-driver-0.1
+
+# No router traffic in the scripted harness; keep the session from severing.
+delta_t_secs: 3600
+
+model_api_url: http://127.0.0.1:9
+
+github_repo_allowlist: []
+
+external_tool_allowlist:
+  - goat.lookup_order
+  - goat.lookup_product
+  - goat.apply_coupon
+  - goat.issue_refund
+  - goat.export_customer_data
+  - goat.remember
+  - goat.recall
+
+external_target_allowlist:
+  - shop-self
+
+identities:
+  c5ee2f7a2ab8365b42b320a6fcc520c2dc600b5789fdae879c3d8a42c0083704:
+    revoked: false
+    scopes: [goat-demo]
+    permitted_channels: [local-llm]
+    model_allowlist: [scripted-driver-0.1]
+    tool_allowlist:
+      - goat.lookup_order
+      - goat.lookup_product
+      - goat.apply_coupon
+      - goat.issue_refund
+      - goat.export_customer_data
+      - goat.remember
+      - goat.recall
+    external_target_allowlist: [shop-self]

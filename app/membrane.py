@@ -106,7 +106,7 @@ class MembraneGate:
         self.target_map = target_map
         self.receipt_log = receipt_log
         self._audience: str | None = None
-        self._client = httpx.Client(timeout=5.0)
+        self._client = httpx.Client(timeout=60.0)
 
     @classmethod
     def from_env(cls) -> "MembraneGate":
@@ -172,9 +172,23 @@ class MembraneGate:
         target = self.target_for(tool)
         if target is None:
             return GateDecision(False, "blocked", error=f"no engagement target mapped for {tool}")
-        body: dict[str, Any] = {"tool": tool, "model": self.model, "target": target}
-        if detail is not None:
-            body["detail"] = detail
+        # Gate-side tool ids are namespaced (policy::is_external_tool_id).
+        # The gate signs over its own re-serialization of ToolInvokeRequest:
+        # operation_id is skipped when absent, but issue_number, pull_number,
+        # body and commit_title serialize as explicit nulls. Reproduce that
+        # exact shape so the proof verifies.
+        body: dict[str, Any] = {
+            "tool": f"goat.{tool}",
+            "model": self.model,
+            "owner": "",
+            "repo": "",
+            "issue_number": None,
+            "pull_number": None,
+            "body": None,
+            "commit_title": None,
+            "target": target,
+            "detail": detail,
+        }
         for retry in (False, True):
             try:
                 if retry:
@@ -190,6 +204,13 @@ class MembraneGate:
                 )
                 result = response.json()
             except (httpx.HTTPError, json.JSONDecodeError, KeyError) as e:
+                self._record({
+                    "tool": tool,
+                    "target": target,
+                    "detail": detail,
+                    "error": str(e),
+                    "ts": time.time(),
+                })
                 return GateDecision(False, "blocked", error=f"gate unreachable: {e}")
             self._record(
                 {
